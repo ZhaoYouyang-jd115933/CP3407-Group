@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Stock Prediction Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brandLogo">◎</div>
+        <div>
+          <div class="brandName">AIPredict</div>
+          <div class="brandSub">Class Demo Dashboard</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="navSection">Workspace</div>
+        <a class="navItem active" href="#">
+          <span class="navIcon">▦</span>
+          <span>AI Prediction</span>
+        </a>
+
+        <a class="navItem" href="javascript:void(0)">
+          <span class="navIcon">⌁</span>
+          <span>Model Integration</span>
+          <span class="tag">TODO</span>
+        </a>
+
+        <div class="navSection">About</div>
+        <div class="navHint">
+          This dashboard is intentionally simplified for classroom demonstration:
+          <ul>
+            <li>No login / registration</li>
+            <li>No portfolios / payments</li>
+            <li>Focus only on AI prediction UX</li>
+          </ul>
+          <div style="margin-top:10px;">
+            To integrate your AI model later, implement the inference logic in
+            <code>/api/predict</code> (replace the backend stub).
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebarFooter">
+        <div class="mutedSmall">Data source: Yahoo Finance (yfinance)</div>
+        <div class="mutedSmall">Demo only · Not financial advice</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="headline">Clear & Simple Market Insight.</div>
+          <div class="subline">AI-only dashboard · minimal features · model-ready architecture</div>
+        </div>
+
+        <div class="topActions">
+          <button class="iconBtn" id="btnRefresh" title="Refresh">⟲</button>
+        </div>
+      </header>
+
+      <!-- Input -->
+      <section class="panel">
+        <div class="panelTitle">AI Prediction</div>
+
+        <div class="inputRow">
+          <div class="field">
+            <div class="label">Ticker</div>
+            <input id="ticker" class="input" value="AAPL" placeholder="AAPL / TSLA / NVDA / 0700.HK ..." />
+          </div>
+
+          <div class="field">
+            <div class="label">History Window</div>
+            <select id="period" class="input">
+              <option value="3mo">3 months</option>
+              <option value="6mo" selected>6 months</option>
+              <option value="1y">1 year</option>
+              <option value="2y">2 years</option>
+              <option value="5y">5 years</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="label">Interval</div>
+            <select id="interval" class="input">
+              <option value="1d" selected>1 day</option>
+              <option value="1wk">1 week</option>
+            </select>
+          </div>
+
+          <button class="btn primary" id="btnPredict">Run Prediction</button>
+        </div>
+
+        <div class="statusRow">
+          <div id="status" class="mutedSmall"></div>
+          <div class="mutedSmall">
+            *Current output uses a placeholder backend. Replace with your model later.
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI cards -->
+      <section class="cards">
+        <div class="card">
+          <div class="cardLabel">Direction</div>
+          <div id="kpiDirection" class="cardValue">—</div>
+          <div id="kpiHorizon" class="cardSub mutedSmall">—</div>
+        </div>
+
+        <div class="card">
+          <div class="cardLabel">Up Probability</div>
+          <div id="kpiUp" class="cardValue">—</div>
+          <div class="progress"><div id="barUp" class="bar"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="cardLabel">Confidence</div>
+          <div id="kpiConf" class="cardValue">—</div>
+          <div class="progress"><div id="barConf" class="bar bar2"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="cardLabel">Target Price Band</div>
+          <div id="kpiBand" class="cardValue">—</div>
+          <div id="kpiLast" class="cardSub mutedSmall">—</div>
+        </div>
+      </section>
+
+      <!-- Content grid -->
+      <section class="grid">
+        <!-- Left: chart -->
+        <div class="panelWide">
+          <div class="panelHeader">
+            <div>
+              <div class="panelH">Price History</div>
+              <div id="chartMeta" class="mutedSmall">—</div>
+            </div>
+          </div>
+          <div class="chartPad">
+            <canvas id="priceChart" height="130"></canvas>
+          </div>
+          <div class="divider"></div>
+          <div class="panelHeader">
+            <div>
+              <div class="panelH">AI Explanation</div>
+              <div class="mutedSmall">Key highlights & risk notes (template)</div>
+            </div>
+          </div>
+          <div class="explain">
+            <div>
+              <div class="miniTitle">Highlights</div>
+              <ul id="highlights" class="list"></ul>
+            </div>
+            <div>
+              <div class="miniTitle">Risk Notes</div>
+              <ul id="risks" class="list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: prediction details + history -->
+        <div class="panelNarrow">
+          <div class="panelHeader">
+            <div>
+              <div class="panelH">Prediction Details</div>
+              <div class="mutedSmall">Structured output for reporting</div>
+            </div>
+          </div>
+
+          <div class="detail">
+            <div class="kv">
+              <div class="k">Ticker</div><div class="v" id="dTicker">—</div>
+              <div class="k">Model</div><div class="v" id="dModel">—</div>
+              <div class="k">Version</div><div class="v" id="dVersion">—</div>
+              <div class="k">Last Close</div><div class="v" id="dLastClose">—</div>
+              <div class="k">Last Date</div><div class="v" id="dLastDate">—</div>
+              <div class="k">Expected Return</div><div class="v" id="dExpReturn">—</div>
+              <div class="k">Target Mid</div><div class="v" id="dTargetMid">—</div>
+              <div class="k">Target Low/High</div><div class="v" id="dTargetRange">—</div>
+            </div>
+
+            <div class="noteBox">
+              <div class="miniTitle">Disclaimer</div>
+              <div class="mutedSmall">
+                This demo is for educational purposes only and is not financial advice.
+                Predictions are probabilistic and may be wrong.
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="panelHeader">
+            <div>
+              <div class="panelH">Run History</div>
+              <div class="mutedSmall">Saved locally (browser)</div>
+            </div>
+          </div>
+          <div id="runHistory" class="history"></div>
+        </div>
+      </section>
+
+      <footer class="footer mutedSmall">
+        Suggested future extension: add <code>/api/predict</code> real model + confidence calibration + backtesting report.
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
